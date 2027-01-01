@@ -56,7 +56,10 @@ public class Worker : BackgroundService
         // Clear
         using var clearBuffer = screen.CreateBuffer();
         clearBuffer.Clear();
-        screen.DisplayBuffer(clearBuffer);
+        if (!screen.DisplayBuffer(clearBuffer))
+        {
+            throw new IOException("Display failed.");
+        }
 
         // Paint
         using var paint = new SKPaint();
@@ -117,9 +120,13 @@ public class Worker : BackgroundService
                 for (var i = Digits - 1; i >= 0; i--)
                 {
                     var number = value % 10;
-                    if ((previousValues[i] != number) &&
-                        screen.DisplayBuffer(baseX + (imageWidth * i), baseY, digitImages[number]))
+                    if (previousValues[i] != number)
                     {
+                        if (!screen.DisplayBuffer(baseX + (imageWidth * i), baseY, digitImages[number]))
+                        {
+                            throw new IOException("Display failed.");
+                        }
+
                         previousValues[i] = number;
                     }
 
